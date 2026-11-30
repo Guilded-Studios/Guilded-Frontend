@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 
 const run = (args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const sha = process.env.GITHUB_SHA || run(['rev-parse', 'HEAD'])
-const previousTag = run(['tag', '--list', 'guilded-pages-*', '--sort=-creatordate']).split('\n').find(Boolean) || ''
+const previousTag = run(['tag', '--list', 'guilded-pages-*', '--sort=-version:refname']).split('\n').find(Boolean) || ''
 const range = previousTag ? `${previousTag}..${sha}` : sha
 const log = execFileSync('git', ['log', range, '--pretty=format:%h%x09%s'], { encoding: 'utf8' }).trim()
 const changes = log ? log.split('\n').map((line) => {
