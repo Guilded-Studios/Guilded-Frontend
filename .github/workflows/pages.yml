@@ -1,25 +1,25 @@
-name: Deploy Guilded Frontend to GitHub Pages
+name: Manual Guilded Pages Deployment
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out repository with deployment history
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,6 +30,8 @@ jobs:
           version: 9
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Generate deployment version and full changelog
+        run: node .github/scripts/build-deployment-info.mjs
       - name: Build Vite application
         env:
           VITE_API_URL: https://guilded-backend.onrender.com/api/v1
@@ -48,6 +50,18 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Check out deployment history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Record successful deployment
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "guilded-pages-${GITHUB_SHA}" "${GITHUB_SHA}"
+          git push origin "guilded-pages-${GITHUB_SHA}"
