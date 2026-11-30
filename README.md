@@ -30,3 +30,14 @@ pnpm dev
 
 ## Not implemented yet
 Direct messages, discovery/search, uploads, voice/video, notifications, presence, server member listing, and role management require additional backend endpoints. These are not presented as live features.
+
+## Manual GitHub Pages deployment
+
+GitHub Pages is intentionally **not deployed on pushes**. Pushes still run frontend CI, but the live website changes only when an authorized maintainer manually starts **Actions → Manual Guilded Pages Deployment → Run workflow** on `main`.
+
+Each successful deployment:
+- Generates a version file and a changelog from every commit since the previous successful Pages deployment.
+- Publishes the updated build and changelog.
+- Records a deployment tag so the next changelog starts at the correct point.
+
+Open Guilded tabs check for a newer deployment every 30 seconds and perform a cache-busted refresh when one is available. The changelog is then shown once for that deployment on the refreshed site.
