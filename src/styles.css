@@ -1514,3 +1514,5 @@
 .guilded-call-soundboard button{padding:8px 11px;border:1px solid #444b55;border-radius:8px;background:#2a3039;color:#f1f2f4;font-size:11px;font-weight:600;cursor:pointer}
 .guilded-call-soundboard button:hover{background:#393f49;border-color:#e8b923;color:#ffe16a}
 @media(max-width:480px){.guilded-call-toolbar{gap:7px;padding:9px}.guilded-call-toolbar button{width:38px;height:38px}.guilded-call-toolbar button.dm-call-hangup{width:44px}.guilded-call-participants{gap:10px}.guilded-call-person{width:76px}}
+
+.guilded-call-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
