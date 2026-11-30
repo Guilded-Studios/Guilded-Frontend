@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Socket } from 'socket.io-client'
-import { Phone, PhoneOff, Video, Mic, MicOff, Camera, CameraOff, Users } from 'lucide-react'
+import { Phone, PhoneOff, Video, Mic, MicOff, Camera, CameraOff, Users, MonitorUp, Music2 } from 'lucide-react'
 
 type CallPerson = { id:string; displayName:string|null; username:string; avatarUrl?:string|null }
 type CallConversation = { id:string; members:{user:CallPerson}[] }
@@ -14,10 +14,16 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
  const [calling,setCalling]=useState(false)
  const [mode,setMode]=useState<'voice'|'video'|null>(null)
  const [muted,setMuted]=useState(false)
- const [cameraOff,setCameraOff]=useState(false)
+ const [cameraOff,setCameraOff]=useState(true)
+ const [screenSharing,setScreenSharing]=useState(false)
+ const [soundboardOpen,setSoundboardOpen]=useState(false)
  const [remoteTiles,setRemoteTiles]=useState<RemoteTile[]>([])
  const localVideo=useRef<HTMLVideoElement|null>(null)
  const streamRef=useRef<MediaStream|null>(null)
+ const cameraTrackRef=useRef<MediaStreamTrack|null>(null)
+ const screenTrackRef=useRef<MediaStreamTrack|null>(null)
+ const soundContextRef=useRef<AudioContext|null>(null)
+ const soundDestinationRef=useRef<MediaStreamAudioDestinationNode|null>(null)
  const peersRef=useRef<Map<string,RTCPeerConnection>>(new Map())
  const streamsRef=useRef<Map<string,MediaStream>>(new Map())
  const iceQueueRef=useRef<Map<string,RTCIceCandidateInit[]>>(new Map())
@@ -27,7 +33,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
  const displayName=(id:string)=>{const person=people.get(id);return person?.displayName||person?.username||'Guilded member'}
  const publishStream=(userId:string,stream:MediaStream)=>{streamsRef.current.set(userId,stream);setRemoteTiles(Array.from(streamsRef.current.entries()).map(([id,value])=>({userId:id,stream:value})))}
  const removePeer=(remoteId:string)=>{peersRef.current.get(remoteId)?.close();peersRef.current.delete(remoteId);streamsRef.current.delete(remoteId);iceQueueRef.current.delete(remoteId);setRemoteTiles(Array.from(streamsRef.current.entries()).map(([id,stream])=>({userId:id,stream})))}
- const stopCall=()=>{setCalling(false);peersRef.current.forEach(peer=>peer.close());peersRef.current.clear();streamsRef.current.clear();iceQueueRef.current.clear();streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;setRemoteTiles([]);setActive(false);setMode(null);setMuted(false);setCameraOff(false);if(localVideo.current)localVideo.current.srcObject=null}
+ const stopCall=()=>{setCalling(false);screenTrackRef.current?.stop();screenTrackRef.current=null;cameraTrackRef.current?.stop();cameraTrackRef.current=null;soundContextRef.current?.close().catch(()=>{});soundContextRef.current=null;soundDestinationRef.current=null;setScreenSharing(false);setSoundboardOpen(false);peersRef.current.forEach(peer=>peer.close());peersRef.current.clear();streamsRef.current.clear();iceQueueRef.current.clear();streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;setRemoteTiles([]);setActive(false);setMode(null);setMuted(false);setCameraOff(true);if(localVideo.current)localVideo.current.srcObject=null}
  const emitSignal=(signal:Signal,toUserId?:string)=>{if(socket)socket.emit('call:signal',{conversationId,signal,...(toUserId?{toUserId}:{})})}
  async function ensurePeer(remoteId:string,makeOffer:boolean){
   if(!socket||!streamRef.current||remoteId===userId)return
@@ -125,8 +131,44 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
   playGuildedChime();loop=window.setInterval(playGuildedChime,3400)
   return()=>{stopped=true;if(loop!==undefined)window.clearInterval(loop);if(context)void context.close().catch(()=>{})}
  },[calling])
+ async function renegotiate(peer:RTCPeerConnection,remoteId:string){
+  try{if(peer.signalingState!=='stable')return;const offer=await peer.createOffer();await peer.setLocalDescription(offer);emitSignal({type:'offer',description:peer.localDescription!},remoteId)}catch{onNotice('Could not update the call media.')}
+ }
+ async function toggleCamera(){
+  if(cameraTrackRef.current){const old=cameraTrackRef.current;cameraTrackRef.current=null;old.stop();for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(null)}setCameraOff(true);return}
+  try{
+   const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}})
+   const track=camera.getVideoTracks()[0];if(!track)return
+   cameraTrackRef.current=track;streamRef.current?.addTrack(track)
+   if(localVideo.current)localVideo.current.srcObject=streamRef.current
+   for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(track);else{peer.addTrack(track,streamRef.current!);void renegotiate(peer,id)}}
+   track.onended=()=>{cameraTrackRef.current=null;setCameraOff(true)}
+   setCameraOff(false)
+  }catch{onNotice('Allow camera access in your browser to turn your camera on.')}
+ }
+ async function toggleScreenShare(){
+  if(screenTrackRef.current){screenTrackRef.current.stop();return}
+  try{
+   const display=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false})
+   const track=display.getVideoTracks()[0];if(!track)return
+   screenTrackRef.current=track;setScreenSharing(true)
+   for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(track);else{peer.addTrack(track,display);void renegotiate(peer,id)}}
+   if(localVideo.current)localVideo.current.srcObject=display
+   track.onended=async()=>{screenTrackRef.current=null;setScreenSharing(false);const camera=cameraTrackRef.current;for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(camera)}if(localVideo.current)localVideo.current.srcObject=streamRef.current}
+  }catch{onNotice('Screen sharing was cancelled or is not available in this browser.')}
+ }
+ function playSoundboard(preset:'ping'|'boop'|'victory'){
+  try{
+   const context=soundContextRef.current||new AudioContext();soundContextRef.current=context
+   if(!soundDestinationRef.current)soundDestinationRef.current=context.createMediaStreamDestination()
+   const destination=soundDestinationRef.current
+   for(const [id,peer] of peersRef.current){if(!peer.getSenders().some(sender=>sender.track?.id===destination.stream.getAudioTracks()[0]?.id)){peer.addTrack(destination.stream.getAudioTracks()[0]);void renegotiate(peer,id)}}
+   const notes=preset==='ping'?[880,1174.66]:preset==='boop'?[440,330]:[523.25,659.25,783.99,1046.5]
+   notes.forEach((frequency,index)=>{const at=context.currentTime+index*(preset==='victory'?.16:.12),osc=context.createOscillator(),gain=context.createGain();osc.type=preset==='boop'?'sine':'triangle';osc.frequency.setValueAtTime(frequency,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.18,at+.015);gain.gain.exponentialRampToValueAtTime(.0001,at+(preset==='victory'?.22:.16));osc.connect(gain);gain.connect(context.destination);gain.connect(destination);osc.start(at);osc.stop(at+(preset==='victory'?.23:.17))})
+  }catch{onNotice('Soundboard audio is unavailable in this browser.')}
+ }
  async function prepareLocal(callMode:'voice'|'video'){
-  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:callMode==='video'});streamRef.current=stream;if(localVideo.current)localVideo.current.srcObject=stream;setMode(callMode);setActive(true);return true}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});streamRef.current=stream;if(localVideo.current)localVideo.current.srcObject=stream;setMode('voice');setCameraOff(true);setActive(true);return true}
   catch{onNotice('Allow microphone'+(callMode==='video'?' and camera':'')+' access to join the call.');return false}
  }
  async function start(callMode:'voice'|'video'){
@@ -149,13 +191,28 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
  return <>
   <div className="dm-call-buttons"><button type="button" title="Start voice call" aria-label="Start voice call" onClick={()=>void start('voice')} disabled={active||!socket}><Phone size={16}/></button><button type="button" title="Start video call" aria-label="Start video call" onClick={()=>void start('video')} disabled={active||!socket}><Video size={16}/></button></div>
   {incoming&&<div className="dm-call-incoming" role="dialog" aria-label="Incoming group call" style={{position:'fixed',right:24,top:24,zIndex:10000,background:'#202329',border:'1px solid #555',borderRadius:14,padding:18,display:'flex',gap:12,alignItems:'center',boxShadow:'0 12px 40px #0008'}}><strong>{conversation.members.length>2?'Group ':''}incoming {incoming.mode} call</strong><span>{callerName} is calling</span><button type="button" onClick={()=>void accept()}><Phone size={15}/> Join</button><button type="button" onClick={decline}><PhoneOff size={15}/> Decline</button></div>}
-  {active&&<div className="dm-call-overlay" role="dialog" aria-label="Group call controls" style={{position:'fixed',inset:0,zIndex:9999,background:'#111820f2',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:18,padding:20}}>
-   <header style={{display:'flex',alignItems:'center',gap:10,color:'#fff'}}><Users size={20}/><strong>{conversation.members.length>2?'Group call':'Direct call'}</strong><span style={{opacity:.65,fontSize:13}}>· {remoteTiles.length+1} connected</span></header>
-   <div style={{width:'min(1200px,96vw)',height:'min(680px,74vh)',display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(260px,100%),1fr))',gap:12,overflow:'auto'}}>
-    <div style={{position:'relative',minHeight:180,background:'#202630',border:'1px solid #343b47',borderRadius:16,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff'}}><video ref={localVideo} autoPlay muted playsInline style={{width:'100%',height:'100%',objectFit:'cover'}}/>{mode==='voice'&&<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:36,fontWeight:700,background:'#202630'}}>{(people.get(userId)?.displayName||people.get(userId)?.username||'Y').charAt(0).toUpperCase()}</div>}<span style={{position:'absolute',left:12,bottom:10,background:'#101319cc',borderRadius:8,padding:'5px 9px',fontSize:12}}>You {muted?'· Muted':''}</span></div>
-    {remoteTiles.map(tile=><div key={tile.userId} style={{position:'relative',minHeight:180,background:'#202630',border:'1px solid #343b47',borderRadius:16,overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff'}}><video autoPlay playsInline ref={element=>{if(element&&element.srcObject!==tile.stream)element.srcObject=tile.stream}} style={{width:'100%',height:'100%',objectFit:'cover'}}/>{mode==='voice'&&<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:36,fontWeight:700,background:'#202630'}}>{displayName(tile.userId).charAt(0).toUpperCase()}</div>}<span style={{position:'absolute',left:12,bottom:10,background:'#101319cc',borderRadius:8,padding:'5px 9px',fontSize:12}}>{displayName(tile.userId)}</span></div>)}
+  {active&&<div className="dm-call-overlay" role="dialog" aria-label="Guilded voice call" style={{position:'fixed',inset:0,zIndex:9999,background:'#111820f2',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:22,padding:20}}>
+   <header style={{display:'flex',alignItems:'center',gap:10,color:'#fff'}}><Users size={19}/><strong>{conversation.members.length>2?'Group voice call':'Voice call'}</strong><span style={{opacity:.65,fontSize:12}}>· {remoteTiles.length+1} here</span></header>
+   <div className="guilded-call-participants">
+    <div className="guilded-call-person">
+     <div className="guilded-call-avatar">{(people.get(userId)?.displayName||people.get(userId)?.username||'Y').charAt(0).toUpperCase()}</div>
+     <video ref={localVideo} autoPlay muted playsInline className="guilded-call-video-preview" style={{display:cameraOff&&!screenSharing?'none':'block'}}/>
+     <span>You {muted?'· Muted':''} {screenSharing?'· Sharing screen':''}</span>
+    </div>
+    {remoteTiles.map(tile=><div key={tile.userId} className="guilded-call-person">
+     <div className="guilded-call-avatar">{displayName(tile.userId).charAt(0).toUpperCase()}</div>
+     <video autoPlay playsInline className="guilded-call-video-preview" ref={element=>{if(element&&element.srcObject!==tile.stream){element.srcObject=tile.stream;void element.play().catch(()=>{})}}} style={{display:tile.stream.getVideoTracks().some(track=>track.readyState==='live'&&track.enabled)?'block':'none'}}/>
+     <span>{displayName(tile.userId)}</span>
+    </div>)}
    </div>
-   <div className="dm-call-toolbar" style={{display:'flex',gap:12,alignItems:'center'}}><button type="button" onClick={toggleMute} title={muted?'Unmute':'Mute'}>{muted?<MicOff size={18}/>:<Mic size={18}/>}</button>{mode==='video'&&<button type="button" onClick={toggleCamera} title={cameraOff?'Turn camera on':'Turn camera off'}>{cameraOff?<CameraOff size={18}/>:<Camera size={18}/>}</button>}<button type="button" className="dm-call-hangup" onClick={hangup} title="Leave call"><PhoneOff size={18}/></button></div>
+   <div className="dm-call-toolbar guilded-call-toolbar">
+    <button type="button" onClick={toggleMute} title={muted?'Unmute microphone':'Mute microphone'}>{muted?<MicOff size={18}/>:<Mic size={18}/>}</button>
+    <button type="button" onClick={()=>void toggleCamera()} title={cameraOff?'Turn camera on':'Turn camera off'}>{cameraOff?<Camera size={18}/>:<CameraOff size={18}/>}</button>
+    <button type="button" className={screenSharing?'guilded-call-active':''} onClick={()=>void toggleScreenShare()} title={screenSharing?'Stop sharing screen':'Share screen'}><MonitorUp size={18}/></button>
+    <button type="button" className={soundboardOpen?'guilded-call-active':''} onClick={()=>setSoundboardOpen(value=>!value)} title="Open soundboard"><Music2 size={18}/></button>
+    <button type="button" className="dm-call-hangup" onClick={hangup} title="Leave call"><PhoneOff size={18}/></button>
+   </div>
+   {soundboardOpen&&<div className="guilded-call-soundboard"><strong>Guilded Soundboard</strong><button type="button" onClick={()=>playSoundboard('ping')}>Guilded Ping</button><button type="button" onClick={()=>playSoundboard('boop')}>Boop</button><button type="button" onClick={()=>playSoundboard('victory')}>Victory</button></div>}
   </div>}
  </>
 }
