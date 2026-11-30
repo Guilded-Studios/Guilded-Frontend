@@ -135,7 +135,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
   try{if(peer.signalingState!=='stable')return;const offer=await peer.createOffer();await peer.setLocalDescription(offer);emitSignal({type:'offer',description:peer.localDescription!},remoteId)}catch{onNotice('Could not update the call media.')}
  }
  async function toggleCamera(){
-  if(cameraTrackRef.current){const old=cameraTrackRef.current;cameraTrackRef.current=null;old.stop();for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(null)}setCameraOff(true);return}
+  if(cameraTrackRef.current){const old=cameraTrackRef.current;cameraTrackRef.current=null;streamRef.current?.removeTrack(old);old.stop();for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(null)}setCameraOff(true);return}
   try{
    const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}})
    const track=camera.getVideoTracks()[0];if(!track)return
@@ -162,7 +162,9 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
    const context=soundContextRef.current||new AudioContext();soundContextRef.current=context
    if(!soundDestinationRef.current)soundDestinationRef.current=context.createMediaStreamDestination()
    const destination=soundDestinationRef.current
-   for(const [id,peer] of peersRef.current){if(!peer.getSenders().some(sender=>sender.track?.id===destination.stream.getAudioTracks()[0]?.id)){peer.addTrack(destination.stream.getAudioTracks()[0]);void renegotiate(peer,id)}}
+   const soundTrack=destination.stream.getAudioTracks()[0]
+   if(!soundTrack)return
+   for(const [id,peer] of peersRef.current){if(!peer.getSenders().some(sender=>sender.track?.id===soundTrack.id)){peer.addTrack(soundTrack);void renegotiate(peer,id)}}
    const notes=preset==='ping'?[880,1174.66]:preset==='boop'?[440,330]:[523.25,659.25,783.99,1046.5]
    notes.forEach((frequency,index)=>{const at=context.currentTime+index*(preset==='victory'?.16:.12),osc=context.createOscillator(),gain=context.createGain();osc.type=preset==='boop'?'sine':'triangle';osc.frequency.setValueAtTime(frequency,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.18,at+.015);gain.gain.exponentialRampToValueAtTime(.0001,at+(preset==='victory'?.22:.16));osc.connect(gain);gain.connect(context.destination);gain.connect(destination);osc.start(at);osc.stop(at+(preset==='victory'?.23:.17))})
   }catch{onNotice('Soundboard audio is unavailable in this browser.')}
@@ -201,7 +203,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
     </div>
     {remoteTiles.map(tile=><div key={tile.userId} className="guilded-call-person">
      <div className="guilded-call-avatar">{displayName(tile.userId).charAt(0).toUpperCase()}</div>
-     <video autoPlay playsInline className="guilded-call-video-preview" ref={element=>{if(element&&element.srcObject!==tile.stream){element.srcObject=tile.stream;void element.play().catch(()=>{})}}} style={{display:tile.stream.getVideoTracks().some(track=>track.readyState==='live'&&track.enabled)?'block':'none'}}/>
+     <audio autoPlay ref={element=>{if(element&&element.srcObject!==tile.stream){element.srcObject=tile.stream;void element.play().catch(()=>{})}}} style={{display:'none'}}/><video autoPlay playsInline muted className="guilded-call-video-preview" ref={element=>{if(element&&element.srcObject!==tile.stream){element.srcObject=tile.stream;void element.play().catch(()=>{})}}} style={{display:tile.stream.getVideoTracks().some(track=>track.readyState==='live'&&track.enabled)?'block':'none'}}/>
      <span>{displayName(tile.userId)}</span>
     </div>)}
    </div>
