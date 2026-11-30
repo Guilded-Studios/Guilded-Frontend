@@ -197,12 +197,12 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
    <header style={{display:'flex',alignItems:'center',gap:10,color:'#fff'}}><Users size={19}/><strong>{conversation.members.length>2?'Group voice call':'Voice call'}</strong><span style={{opacity:.65,fontSize:12}}>· {remoteTiles.length+1} here</span></header>
    <div className="guilded-call-participants">
     <div className="guilded-call-person">
-     <div className="guilded-call-avatar">{(people.get(userId)?.displayName||people.get(userId)?.username||'Y').charAt(0).toUpperCase()}</div>
+     <div className="guilded-call-avatar">{people.get(userId)?.avatarUrl?<img src={people.get(userId)?.avatarUrl||''} alt="" />:(people.get(userId)?.displayName||people.get(userId)?.username||'Y').charAt(0).toUpperCase()}</div>
      <video ref={localVideo} autoPlay muted playsInline className="guilded-call-video-preview" style={{display:cameraOff&&!screenSharing?'none':'block'}}/>
      <span>You {muted?'· Muted':''} {screenSharing?'· Sharing screen':''}</span>
     </div>
     {remoteTiles.map(tile=><div key={tile.userId} className="guilded-call-person">
-     <div className="guilded-call-avatar">{displayName(tile.userId).charAt(0).toUpperCase()}</div>
+     <div className="guilded-call-avatar">{people.get(tile.userId)?.avatarUrl?<img src={people.get(tile.userId)?.avatarUrl||''} alt="" />:displayName(tile.userId).charAt(0).toUpperCase()}</div>
      <audio autoPlay ref={element=>{if(element&&element.srcObject!==tile.stream){element.srcObject=tile.stream;void element.play().catch(()=>{})}}} style={{display:'none'}}/><video autoPlay playsInline muted className="guilded-call-video-preview" ref={element=>{if(element&&element.srcObject!==tile.stream){element.srcObject=tile.stream;void element.play().catch(()=>{})}}} style={{display:tile.stream.getVideoTracks().some(track=>track.readyState==='live'&&track.enabled)?'block':'none'}}/>
      <span>{displayName(tile.userId)}</span>
     </div>)}
