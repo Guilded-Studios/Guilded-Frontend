@@ -46,28 +46,42 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
   let context:AudioContext|null=null
   let loop:number|undefined
   let stopped=false
-  const ring=()=>{
+  // Original Guilded ringback signature: a bright, rising six-note chime.
+  const playGuildedChime=()=>{
    if(stopped)return
    try{
     if(!context)context=new AudioContext()
     if(context.state==='suspended')void context.resume()
-    const startAt=context.currentTime+0.04
-    ;[440,480].forEach((frequency,index)=>{
-     const oscillator=context!.createOscillator()
-     const gain=context!.createGain()
-     oscillator.type='sine'
-     oscillator.frequency.setValueAtTime(frequency,startAt)
-     gain.gain.setValueAtTime(0.0001,startAt)
-     gain.gain.exponentialRampToValueAtTime(0.11,startAt+0.04)
-     gain.gain.setValueAtTime(0.11,startAt+0.42)
-     gain.gain.exponentialRampToValueAtTime(0.0001,startAt+0.58)
-     oscillator.connect(gain);gain.connect(context!.destination)
-     oscillator.start(startAt);oscillator.stop(startAt+0.6)
+    const base=context.currentTime+0.06
+    const notes=[659.25,783.99,987.77,1318.51,987.77,1174.66]
+    const offsets=[0,0.19,0.38,0.64,0.91,1.12]
+    notes.forEach((frequency,index)=>{
+     const at=base+offsets[index]
+     const length=index===3?0.72:0.46
+     const voice=context!.createOscillator()
+     const shimmer=context!.createOscillator()
+     const envelope=context!.createGain()
+     const shimmerGain=context!.createGain()
+     voice.type='sine'
+     voice.frequency.setValueAtTime(frequency,at)
+     shimmer.type='triangle'
+     shimmer.frequency.setValueAtTime(frequency*2.005,at)
+     shimmer.detune.setValueAtTime(index%2===0?3:-3,at)
+     envelope.gain.setValueAtTime(0.0001,at)
+     envelope.gain.exponentialRampToValueAtTime(index===3?0.075:0.052,at+0.025)
+     envelope.gain.exponentialRampToValueAtTime(0.0001,at+length)
+     shimmerGain.gain.setValueAtTime(0.0001,at)
+     shimmerGain.gain.exponentialRampToValueAtTime(0.012,at+0.035)
+     shimmerGain.gain.exponentialRampToValueAtTime(0.0001,at+length*0.82)
+     voice.connect(envelope);envelope.connect(context!.destination)
+     shimmer.connect(shimmerGain);shimmerGain.connect(context!.destination)
+     voice.start(at);voice.stop(at+length)
+     shimmer.start(at);shimmer.stop(at+length)
     })
-   }catch{/* Audio may be unavailable; calling still works. */}
+   }catch{/* Calling remains available if browser audio is blocked. */}
   }
-  ring()
-  loop=window.setInterval(ring,2800)
+  playGuildedChime()
+  loop=window.setInterval(playGuildedChime,3400)
   return()=>{stopped=true;if(loop!==undefined)window.clearInterval(loop);if(context){void context.close().catch(()=>{})}}
  },[calling])
  async function prepareCall(callMode:'voice'|'video',makeOffer:boolean){
