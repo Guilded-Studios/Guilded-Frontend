@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState, useRef, function playMessageNotification(){try{const context=new window.AudioContext();const oscillator=context.createOscillator();const gain=context.createGain();const now=context.currentTime;oscillator.type='sine';oscillator.frequency.setValueAtTime(740,now);oscillator.frequency.setValueAtTime(880,now+0.09);gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.075,now+0.018);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.28);oscillator.connect(gain);gain.connect(context.destination);oscillator.onended=()=>{void context.close()};oscillator.start(now);oscillator.stop(now+0.3);void context.resume().catch(()=>{})}catch{}}
-type FormEvent } from 'react'
+import { useCallback, useEffect, useState, useRef, type FormEvent } from 'react'
+
 import { io, type Socket } from 'socket.io-client'
 import { Activity, Trash2, Bell, CalendarDays, ClipboardList, ChevronDown, Compass, Crown, Hash, MessagesSquare, Pencil, Smile, MoreHorizontal, LogOut, MessageCircle, Moon, Plus, Search, Send, Settings, Sun, Users, X, ArrowRight, Lock, Mail, AtSign, Server as ServerIcon, Copy, Menu, Paperclip, Shield } from 'lucide-react'
 import CommunityHub from './CommunityHub'
+
+function playMessageNotification(){try{const context=new window.AudioContext();const oscillator=context.createOscillator();const gain=context.createGain();const now=context.currentTime;oscillator.type='sine';oscillator.frequency.setValueAtTime(740,now);oscillator.frequency.setValueAtTime(880,now+0.09);gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.075,now+0.018);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.28);oscillator.connect(gain);gain.connect(context.destination);oscillator.onended=()=>{void context.close()};oscillator.start(now);oscillator.stop(now+0.3);void context.resume().catch(()=>{})}catch{}}
 
 type User={id:string;username:string;tag:string;discriminator?:string;displayName:string|null;email:string;bio?:string|null;pronouns?:string|null;customStatus?:string|null;avatarUrl?:string|null;bannerUrl?:string|null;profileVisibility?:'EVERYONE'|'FRIENDS'|'NOBODY';createdAt:string}
 type Channel={id:string;name:string;type:'TEXT'|'ANNOUNCEMENT';position:number;categoryId?:string|null}
