@@ -10,6 +10,7 @@ type Props = { socket:Socket|null; conversation:CallConversation; userId:string;
 export default function DirectCallControls({socket,conversation,userId,onNotice}:Props){
  const [incoming,setIncoming]=useState<{fromUserId:string;mode:'voice'|'video'}|null>(null)
  const [active,setActive]=useState(false)
+ const [calling,setCalling]=useState(false)
  const [mode,setMode]=useState<'voice'|'video'|null>(null)
  const [muted,setMuted]=useState(false)
  const [cameraOff,setCameraOff]=useState(false)
@@ -19,15 +20,15 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
  const peerRef=useRef<RTCPeerConnection|null>(null)
  const conversationId=conversation.id
  const remoteUser=conversation.members.find(m=>m.user.id!==userId)?.user
- const stopCall=()=>{peerRef.current?.close();peerRef.current=null;streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;setActive(false);setMode(null);setMuted(false);setCameraOff(false);if(localVideo.current)localVideo.current.srcObject=null;if(remoteVideo.current)remoteVideo.current.srcObject=null}
+ const stopCall=()=>{setCalling(false);peerRef.current?.close();peerRef.current=null;streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;setActive(false);setMode(null);setMuted(false);setCameraOff(false);if(localVideo.current)localVideo.current.srcObject=null;if(remoteVideo.current)remoteVideo.current.srcObject=null}
  useEffect(()=>{
   if(!socket)return
   const signalHandler=async(payload:{conversationId:string;fromUserId:string;signal:Signal})=>{
    if(payload.conversationId!==conversationId||payload.fromUserId===userId)return
    const signal=payload.signal
    if(signal.type==='invite'){setIncoming({fromUserId:payload.fromUserId,mode:signal.mode||'voice'});return}
-   if(signal.type==='reject'||signal.type==='hangup'){setIncoming(null);stopCall();if(signal.type==='reject')onNotice('The call was declined.');return}
-   if(signal.type==='accept'){setActive(true);setMode(signal.mode||mode||'voice');void prepareCall(signal.mode||mode||'voice',true);return}
+   if(signal.type==='reject'||signal.type==='hangup'){setCalling(false);setIncoming(null);stopCall();if(signal.type==='reject')onNotice('The call was declined.');return}
+   if(signal.type==='accept'){setCalling(false);setActive(true);setMode(signal.mode||mode||'voice');void prepareCall(signal.mode||mode||'voice',true);return}
    const peer=peerRef.current
    if(!peer)return
    try{
@@ -40,6 +41,35 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
   return()=>{socket.off('call:signal',signalHandler)}
  },[socket,conversationId,userId,mode])
  useEffect(()=>()=>stopCall(),[])
+ useEffect(()=>{
+  if(!calling)return
+  let context:AudioContext|null=null
+  let loop:number|undefined
+  let stopped=false
+  const ring=()=>{
+   if(stopped)return
+   try{
+    if(!context)context=new AudioContext()
+    if(context.state==='suspended')void context.resume()
+    const startAt=context.currentTime+0.04
+    ;[440,480].forEach((frequency,index)=>{
+     const oscillator=context!.createOscillator()
+     const gain=context!.createGain()
+     oscillator.type='sine'
+     oscillator.frequency.setValueAtTime(frequency,startAt)
+     gain.gain.setValueAtTime(0.0001,startAt)
+     gain.gain.exponentialRampToValueAtTime(0.11,startAt+0.04)
+     gain.gain.setValueAtTime(0.11,startAt+0.42)
+     gain.gain.exponentialRampToValueAtTime(0.0001,startAt+0.58)
+     oscillator.connect(gain);gain.connect(context!.destination)
+     oscillator.start(startAt);oscillator.stop(startAt+0.6)
+    })
+   }catch{/* Audio may be unavailable; calling still works. */}
+  }
+  ring()
+  loop=window.setInterval(ring,2800)
+  return()=>{stopped=true;if(loop!==undefined)window.clearInterval(loop);if(context){void context.close().catch(()=>{})}}
+ },[calling])
  async function prepareCall(callMode:'voice'|'video',makeOffer:boolean){
   if(!socket||!remoteUser)return
   try{
@@ -55,8 +85,8 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
    if(makeOffer){const offer=await peer.createOffer();await peer.setLocalDescription(offer);socket.emit('call:signal',{conversationId,signal:{type:'offer',description:peer.localDescription}})}
   }catch{stopCall();onNotice('Allow microphone'+(callMode==='video'?' and camera':'')+' access to start a call.')}
  }
- function start(mode:'voice'|'video'){if(!socket||!remoteUser)return;setMode(mode);setActive(true);setIncoming(null);socket.emit('call:signal',{conversationId,signal:{type:'invite',mode}});onNotice('Calling '+(remoteUser.displayName||remoteUser.username)+'…')}
- async function accept(){const call=incoming;if(!call||!socket)return;setIncoming(null);socket.emit('call:signal',{conversationId,signal:{type:'accept',mode:call.mode}});await prepareCall(call.mode,false)}
+ function start(mode:'voice'|'video'){if(!socket||!remoteUser)return;setMode(mode);setActive(true);setCalling(true);setIncoming(null);socket.emit('call:signal',{conversationId,signal:{type:'invite',mode}});onNotice('Calling '+(remoteUser.displayName||remoteUser.username)+'…')}
+ async function accept(){const call=incoming;if(!call||!socket)return;setCalling(false);setIncoming(null);socket.emit('call:signal',{conversationId,signal:{type:'accept',mode:call.mode}});await prepareCall(call.mode,false)}
  function hangup(){if(socket)socket.emit('call:signal',{conversationId,signal:{type:'hangup'}});stopCall()}
  function toggleMute(){const next=!muted;streamRef.current?.getAudioTracks().forEach(track=>track.enabled=!next);setMuted(next)}
  function toggleCamera(){const next=!cameraOff;streamRef.current?.getVideoTracks().forEach(track=>track.enabled=!next);setCameraOff(next)}
