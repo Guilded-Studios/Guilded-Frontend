@@ -1496,3 +1496,21 @@
 .dm-call-toolbar .dm-call-hangup{width:58px;height:48px;border-radius:24px;background:#b93e49;border-color:#b93e49;color:#fff}
 .guilded-mention{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:rgba(232,185,35,.14);color:#f0c94f;font-weight:600;white-space:pre-wrap}
 @media(max-width:600px){.dm-call-incoming{right:12px!important;top:12px!important;left:12px;flex-wrap:wrap}.dm-call-incoming span{flex-basis:100%;order:2}.dm-call-incoming button{flex:1}.dm-call-buttons{gap:5px}.dm-call-buttons button{width:34px;height:34px}}
+
+/* Guilded voice-first call window */
+.guilded-call-participants{width:100%;display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:16px;padding:14px 8px 8px}
+.guilded-call-person{position:relative;width:92px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px}
+.guilded-call-avatar{width:66px;height:66px;display:grid;place-items:center;border:2px solid #414750;border-radius:50%;background:linear-gradient(145deg,#4b5564,#252b34);color:#f3d45d;font:700 22px 'Space Grotesk';box-shadow:0 4px 18px #0004}
+.guilded-call-person>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8dbe0;font-size:11px;font-weight:600}
+.guilded-call-video-preview{position:absolute;top:0;left:0;width:66px;height:66px;object-fit:cover;border:2px solid #e8b923;border-radius:50%;background:#171a20;z-index:1}
+.guilded-call-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border:1px solid #343943;border-radius:999px;background:#252931;box-shadow:0 8px 28px #0004}
+.guilded-call-toolbar button{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #454b55;border-radius:50%;background:#343a44;color:#e8ebef;cursor:pointer;transition:background .14s,border-color .14s,transform .14s}
+.guilded-call-toolbar button:hover{background:#454d59;border-color:#626a76;transform:translateY(-1px)}
+.guilded-call-toolbar button.guilded-call-active{background:#5b4b19;border-color:#d2a817;color:#ffe16a}
+.guilded-call-toolbar button.dm-call-hangup{width:48px;border-radius:24px;background:#b73f4a;border-color:#b73f4a;color:#fff}
+.guilded-call-toolbar button.dm-call-hangup:hover{background:#d24c58}
+.guilded-call-soundboard{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid #343943;border-radius:12px;background:#171a20}
+.guilded-call-soundboard strong{width:100%;text-align:center;color:#d8dbe0;font-size:11px;letter-spacing:.04em}
+.guilded-call-soundboard button{padding:8px 11px;border:1px solid #444b55;border-radius:8px;background:#2a3039;color:#f1f2f4;font-size:11px;font-weight:600;cursor:pointer}
+.guilded-call-soundboard button:hover{background:#393f49;border-color:#e8b923;color:#ffe16a}
+@media(max-width:480px){.guilded-call-toolbar{gap:7px;padding:9px}.guilded-call-toolbar button{width:38px;height:38px}.guilded-call-toolbar button.dm-call-hangup{width:44px}.guilded-call-participants{gap:10px}.guilded-call-person{width:76px}}
