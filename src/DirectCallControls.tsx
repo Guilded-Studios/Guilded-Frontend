@@ -87,11 +87,13 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
    if(payload.conversationId!==conversationId||payload.userId===userId)return
    removePeer(payload.userId)
   }
+  const endedHandler=(payload:{conversationId:string})=>{if(payload.conversationId===conversationId){setIncoming(null);if(active&&!peersRef.current.size)stopCall()}}
   socket.on('call:signal',signalHandler)
+  socket.on('call:ended',endedHandler)
   socket.on('call:participants',participantsHandler)
   socket.on('call:participant-joined',joinedHandler)
   socket.on('call:participant-left',leftHandler)
-  return()=>{socket.off('call:signal',signalHandler);socket.off('call:participants',participantsHandler);socket.off('call:participant-joined',joinedHandler);socket.off('call:participant-left',leftHandler)}
+  return()=>{socket.off('call:signal',signalHandler);socket.off('call:ended',endedHandler);socket.off('call:participants',participantsHandler);socket.off('call:participant-joined',joinedHandler);socket.off('call:participant-left',leftHandler)}
  },[socket,conversationId,userId,active,incoming,mode])
  useEffect(()=>()=>stopCall(),[])
  useEffect(()=>{if(active&&localVideo.current&&streamRef.current)localVideo.current.srcObject=streamRef.current},[active,mode])
