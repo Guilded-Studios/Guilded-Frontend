@@ -42,7 +42,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
   const peer=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]})
   peersRef.current.set(remoteId,peer)
   streamRef.current.getTracks().forEach(track=>peer.addTrack(track,streamRef.current!))
-  peer.ontrack=event=>{const stream=event.streams[0];if(stream)publishStream(remoteId,stream)}
+  peer.ontrack=event=>{let stream=streamsRef.current.get(remoteId);if(!stream){stream=new MediaStream();streamsRef.current.set(remoteId,stream)}if(!stream.getTracks().some(track=>track.id===event.track.id))stream.addTrack(event.track);publishStream(remoteId,stream)}
   peer.onicecandidate=event=>{if(event.candidate)emitSignal({type:'ice',candidate:event.candidate.toJSON()},remoteId)}
   peer.onconnectionstatechange=()=>{if(peer.connectionState==='failed'||peer.connectionState==='closed')removePeer(remoteId)}
   const queued=iceQueueRef.current.get(remoteId)||[]
@@ -164,7 +164,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
    const destination=soundDestinationRef.current
    const soundTrack=destination.stream.getAudioTracks()[0]
    if(!soundTrack)return
-   for(const [id,peer] of peersRef.current){if(!peer.getSenders().some(sender=>sender.track?.id===soundTrack.id)){peer.addTrack(soundTrack);void renegotiate(peer,id)}}
+   for(const [id,peer] of peersRef.current){if(!peer.getSenders().some(sender=>sender.track?.id===soundTrack.id)){peer.addTrack(soundTrack,destination.stream);void renegotiate(peer,id)}}
    const notes=preset==='ping'?[880,1174.66]:preset==='boop'?[440,330]:[523.25,659.25,783.99,1046.5]
    notes.forEach((frequency,index)=>{const at=context.currentTime+index*(preset==='victory'?.16:.12),osc=context.createOscillator(),gain=context.createGain();osc.type=preset==='boop'?'sine':'triangle';osc.frequency.setValueAtTime(frequency,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.18,at+.015);gain.gain.exponentialRampToValueAtTime(.0001,at+(preset==='victory'?.22:.16));osc.connect(gain);gain.connect(context.destination);gain.connect(destination);osc.start(at);osc.stop(at+(preset==='victory'?.23:.17))})
   }catch{onNotice('Soundboard audio is unavailable in this browser.')}
