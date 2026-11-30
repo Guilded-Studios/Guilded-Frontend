@@ -185,13 +185,13 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
  function decline(){if(incoming)emitSignal({type:'reject'},incoming.fromUserId);setIncoming(null)}
  function hangup(){emitSignal({type:'leave'});stopCall()}
  function toggleMute(){const next=!muted;streamRef.current?.getAudioTracks().forEach(track=>track.enabled=!next);setMuted(next)}
- function toggleCamera(){const next=!cameraOff;streamRef.current?.getVideoTracks().forEach(track=>track.enabled=!next);setCameraOff(next)}
+
  const callerName=incoming?displayName(incoming.fromUserId):'A group member'
  if(conversation.members.length<2)return <span className="dm-call-unavailable">Calls unavailable</span>
  return <>
-  <div className="dm-call-buttons"><button type="button" title="Start voice call" aria-label="Start voice call" onClick={()=>void start('voice')} disabled={active||!socket}><Phone size={16}/></button><button type="button" title="Start video call" aria-label="Start video call" onClick={()=>void start('video')} disabled={active||!socket}><Video size={16}/></button></div>
+  <div className="dm-call-buttons"><button type="button" title="Start voice call" aria-label="Start voice call" onClick={()=>void start('voice')} disabled={active||!socket}><Phone size={17}/></button></div>
   {incoming&&<div className="dm-call-incoming" role="dialog" aria-label="Incoming group call" style={{position:'fixed',right:24,top:24,zIndex:10000,background:'#202329',border:'1px solid #555',borderRadius:14,padding:18,display:'flex',gap:12,alignItems:'center',boxShadow:'0 12px 40px #0008'}}><strong>{conversation.members.length>2?'Group ':''}incoming {incoming.mode} call</strong><span>{callerName} is calling</span><button type="button" onClick={()=>void accept()}><Phone size={15}/> Join</button><button type="button" onClick={decline}><PhoneOff size={15}/> Decline</button></div>}
-  {active&&<div className="dm-call-overlay" role="dialog" aria-label="Guilded voice call" style={{position:'fixed',inset:0,zIndex:9999,background:'#111820f2',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:22,padding:20}}>
+  {active&&<div className="dm-call-overlay" role="dialog" aria-label="Guilded voice call" style={{position:'fixed',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:'min(520px,calc(100vw - 28px))',maxHeight:'min(620px,calc(100vh - 28px))',overflow:'auto',zIndex:9999,background:'#1c1e23',border:'1px solid #343840',borderRadius:18,boxShadow:'0 24px 90px #000a',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:22,padding:22}}>
    <header style={{display:'flex',alignItems:'center',gap:10,color:'#fff'}}><Users size={19}/><strong>{conversation.members.length>2?'Group voice call':'Voice call'}</strong><span style={{opacity:.65,fontSize:12}}>· {remoteTiles.length+1} here</span></header>
    <div className="guilded-call-participants">
     <div className="guilded-call-person">
