@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Socket } from 'socket.io-client'
-import { Phone, PhoneOff, Video, Mic, MicOff, Camera, CameraOff, Users, MonitorUp, Music2 } from 'lucide-react'
+import { Phone, PhoneOff, Mic, MicOff, Camera, CameraOff, Users, MonitorUp, Music2 } from 'lucide-react'
 
 type CallPerson = { id:string; displayName:string|null; username:string; avatarUrl?:string|null }
 type CallConversation = { id:string; members:{user:CallPerson}[] }
@@ -29,7 +29,6 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
  const iceQueueRef=useRef<Map<string,RTCIceCandidateInit[]>>(new Map())
  const conversationId=conversation.id
  const people=new Map(conversation.members.map(member=>[member.user.id,member.user]))
- const remoteUser=conversation.members.find(m=>m.user.id!==userId)?.user
  const displayName=(id:string)=>{const person=people.get(id);return person?.displayName||person?.username||'Guilded member'}
  const publishStream=(userId:string,stream:MediaStream)=>{streamsRef.current.set(userId,stream);setRemoteTiles(Array.from(streamsRef.current.entries()).map(([id,value])=>({userId:id,stream:value})))}
  const removePeer=(remoteId:string)=>{peersRef.current.get(remoteId)?.close();peersRef.current.delete(remoteId);streamsRef.current.delete(remoteId);iceQueueRef.current.delete(remoteId);setRemoteTiles(Array.from(streamsRef.current.entries()).map(([id,stream])=>({userId:id,stream})))}
@@ -135,7 +134,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
   try{if(peer.signalingState!=='stable')return;const offer=await peer.createOffer();await peer.setLocalDescription(offer);emitSignal({type:'offer',description:peer.localDescription!},remoteId)}catch{onNotice('Could not update the call media.')}
  }
  async function toggleCamera(){
-  if(cameraTrackRef.current){const old=cameraTrackRef.current;cameraTrackRef.current=null;streamRef.current?.removeTrack(old);old.stop();for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(null)}setCameraOff(true);return}
+  if(cameraTrackRef.current){const old=cameraTrackRef.current;cameraTrackRef.current=null;streamRef.current?.removeTrack(old);old.stop();for(const peer of peersRef.current.values()){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(null)}setCameraOff(true);return}
   try{
    const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}})
    const track=camera.getVideoTracks()[0];if(!track)return
@@ -154,7 +153,7 @@ export default function DirectCallControls({socket,conversation,userId,onNotice}
    screenTrackRef.current=track;setScreenSharing(true)
    for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(track);else{peer.addTrack(track,display);void renegotiate(peer,id)}}
    if(localVideo.current)localVideo.current.srcObject=display
-   track.onended=async()=>{screenTrackRef.current=null;setScreenSharing(false);const camera=cameraTrackRef.current;for(const [id,peer] of peersRef.current){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(camera)}if(localVideo.current)localVideo.current.srcObject=streamRef.current}
+   track.onended=async()=>{screenTrackRef.current=null;setScreenSharing(false);const camera=cameraTrackRef.current;for(const peer of peersRef.current.values()){const sender=peer.getSenders().find(item=>item.track?.kind==='video');if(sender)await sender.replaceTrack(camera)}if(localVideo.current)localVideo.current.srcObject=streamRef.current}
   }catch{onNotice('Screen sharing was cancelled or is not available in this browser.')}
  }
  function playSoundboard(preset:'ping'|'boop'|'victory'){
