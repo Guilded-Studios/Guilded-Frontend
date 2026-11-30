@@ -1471,3 +1471,28 @@
 
 /* Deployment update and changelog dialog */
 .deployment-changelog-backdrop{z-index:10000}.deployment-changelog{width:min(620px,calc(100vw - 32px));max-height:min(82vh,760px);display:flex;flex-direction:column;overflow:hidden;padding:28px}.deployment-changelog .modal-icon{margin-bottom:14px}.deployment-eyebrow{display:block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:8px}.deployment-changelog h2{margin:0 0 8px;font:700 25px 'Space Grotesk';color:var(--text)}.deployment-changelog>p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.55}.deployment-changelog-list{overflow:auto;min-height:90px;max-height:46vh;padding:3px 4px 3px 0;display:flex;flex-direction:column;gap:9px}.deployment-changelog-entry{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}.deployment-changelog-dot{width:7px;height:7px;flex:none;border-radius:50%;margin-top:5px;background:var(--accent)}.deployment-changelog-entry>div{min-width:0;display:flex;flex-direction:column;gap:5px}.deployment-changelog-entry strong{font-size:12px;line-height:1.5;font-weight:600;color:var(--text);overflow-wrap:anywhere}.deployment-changelog-entry code{font-size:10px;color:var(--muted)}.deployment-empty{font-size:12px;color:var(--muted);padding:15px}.deployment-date{display:block;margin:14px 0;color:var(--subtle);font-size:10px}.deployment-acknowledge{width:100%;justify-content:center;flex:none}
+
+
+/* Polished DM calling and mention styling */
+.dm-chat-header{gap:14px}
+.dm-call-buttons{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.dm-call-buttons button{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line,#343943);border-radius:10px;background:rgba(255,255,255,.035);color:#c9cbd1;cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.dm-call-buttons button:hover:not(:disabled){background:rgba(232,185,35,.14);border-color:rgba(232,185,35,.45);color:#f2c94c;transform:translateY(-1px)}
+.dm-call-buttons button:disabled{opacity:.4;cursor:not-allowed}
+.dm-call-incoming{font-family:inherit!important;max-width:min(460px,calc(100vw - 32px));color:#f4f5f7!important;border-color:#393d46!important;background:#1b1e24!important;gap:14px!important;padding:18px!important}
+.dm-call-incoming strong{font-size:15px;color:#fff;white-space:nowrap}
+.dm-call-incoming span{font-size:12px;color:#b8bbc4;flex:1}
+.dm-call-incoming button,.dm-call-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3b404a;border-radius:999px;padding:10px 14px;background:#292d35;color:#e9ebef;font:600 13px inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.dm-call-incoming button:first-of-type{background:#248b57;border-color:#248b57;color:#fff}
+.dm-call-incoming button:first-of-type:hover{background:#2da96b}
+.dm-call-incoming button:last-of-type{background:#a83b45;border-color:#a83b45;color:#fff}
+.dm-call-incoming button:last-of-type:hover,.dm-call-toolbar .dm-call-hangup:hover{background:#c44853}
+.dm-call-overlay{color:#f6f7f9;font-family:inherit}
+.dm-call-video{box-shadow:0 24px 90px #0008;border:1px solid #2c3038}
+.dm-call-local-video{background:#171a20;box-shadow:0 8px 28px #0008}
+.dm-call-toolbar{padding:12px 18px;border:1px solid #303640;border-radius:999px;background:#1d222a;box-shadow:0 12px 36px #0005}
+.dm-call-toolbar button{width:48px;height:48px;padding:0;border-radius:50%;background:#343a45;border-color:#454c58}
+.dm-call-toolbar button:hover{background:#444b58}
+.dm-call-toolbar .dm-call-hangup{width:58px;height:48px;border-radius:24px;background:#b93e49;border-color:#b93e49;color:#fff}
+.guilded-mention{display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;background:rgba(232,185,35,.14);color:#f0c94f;font-weight:600;white-space:pre-wrap}
+@media(max-width:600px){.dm-call-incoming{right:12px!important;top:12px!important;left:12px;flex-wrap:wrap}.dm-call-incoming span{flex-basis:100%;order:2}.dm-call-incoming button{flex:1}.dm-call-buttons{gap:5px}.dm-call-buttons button{width:34px;height:34px}}
