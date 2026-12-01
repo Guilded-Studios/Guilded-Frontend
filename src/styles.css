@@ -1516,3 +1516,20 @@
 @media(max-width:480px){.guilded-call-toolbar{gap:7px;padding:9px}.guilded-call-toolbar button{width:38px;height:38px}.guilded-call-toolbar button.dm-call-hangup{width:44px}.guilded-call-participants{gap:10px}.guilded-call-person{width:76px}}
 
 .guilded-call-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+
+/* Social account connections */
+.social-connection-card{display:flex;flex-direction:column;gap:18px;padding:18px;margin-top:20px;border:1px solid #393a40;border-radius:12px;background:linear-gradient(145deg,#25262b,#1f2024)}
+.social-connection-heading{display:flex;align-items:center;gap:14px}
+.social-connection-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:11px;background:#151619;color:#f5f5f6}
+.social-connection-heading>div{min-width:0}
+.social-connection-heading strong{display:block;font-size:15px;color:#f4f4f5}
+.social-connection-heading p{margin:5px 0 0;color:#a6a7ae;font-size:12px;line-height:1.5}
+.social-connection-linked{display:flex;align-items:center;gap:12px;padding:12px;border-radius:9px;background:#191a1e}
+.social-connection-linked>img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#303137}
+.social-connection-linked>div{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.social-connection-linked a{display:flex;align-items:center;gap:5px;color:#e9bd37;font-size:13px;font-weight:700;text-decoration:none}
+.social-connection-linked a:hover{text-decoration:underline}
+.social-connection-linked small{color:#999ba3;font-size:11px}
+.social-connection-note{color:#8f9199;font-size:11px;line-height:1.6}
+@media(max-width:600px){.social-connection-linked{flex-wrap:wrap}.social-connection-linked>div{min-width:calc(100% - 55px)}.social-connection-linked .settings-danger-button{margin-left:50px}}
