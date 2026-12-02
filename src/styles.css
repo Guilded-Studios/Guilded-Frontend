@@ -1533,3 +1533,13 @@
 .social-connection-linked small{color:#999ba3;font-size:11px}
 .social-connection-note{color:#8f9199;font-size:11px;line-height:1.6}
 @media(max-width:600px){.social-connection-linked{flex-wrap:wrap}.social-connection-linked>div{min-width:calc(100% - 55px)}.social-connection-linked .settings-danger-button{margin-left:50px}}
+
+.profile-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.profile-badge-pill{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.3;background:rgba(255,255,255,.06);color:#e8eaf0}
+.profile-badge-pill.founder{background:rgba(232,185,35,.14);border-color:rgba(232,185,35,.42);color:#f2cc54}
+.profile-badge-pill.supporter{background:rgba(151,112,255,.13);border-color:rgba(151,112,255,.35);color:#c7b4ff}
+.profile-badge-pill.staff{background:rgba(68,190,135,.13);border-color:rgba(68,190,135,.35);color:#7de0ad}
+.profile-badge-pill.age{background:rgba(99,169,255,.12);border-color:rgba(99,169,255,.3);color:#9acaff}
+.owner-badge-controls{display:flex;flex-direction:column;gap:8px;padding:12px;margin:10px 0;border:1px solid rgba(232,185,35,.28);border-radius:10px;background:rgba(232,185,35,.05)}
+.owner-badge-controls strong{font-size:10px;letter-spacing:.08em;color:#e8b923}
+.owner-badge-controls button{width:100%;cursor:pointer}
