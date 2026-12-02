@@ -1596,3 +1596,13 @@
 .profile-badge-icon.staff{color:#f0c65b;background:none;border:0}
 .profile-badge-icon.age{color:#ed777d;background:none;border:0}
 .profile-badge-icon.age small{position:absolute;right:-5px;bottom:-3px;display:flex;align-items:center;justify-content:center;min-width:10px;height:10px;padding:0 2px;border:1px solid #24252a;border-radius:4px;background:#ed777d;color:#17181c;font-size:7px;font-weight:900;line-height:1}
+
+/* Compact badge emblems matching the profile reference */
+.profile-badges{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
+.profile-badge-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;flex:0 0 19px;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:help;transition:transform .16s ease}
+.profile-badge-icon:hover{transform:translateY(-1px) scale(1.08);border-color:transparent}
+.self-profile-badges{margin:4px 0 0;gap:5px}
+.profile-badge-icon.founder{color:#f3ce5b;background:transparent;border:0}
+.profile-badge-icon.supporter{color:#c9b5ff;background:transparent;border:0}
+.profile-badge-icon.staff{color:#83e5b2;background:transparent;border:0}
+.profile-badge-icon.age{color:#9acaff;background:transparent;border:0}
