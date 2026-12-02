@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, useRef, type FormEvent, type ReactNode } from 'react'
 
 import { io, type Socket } from 'socket.io-client'
-import { Activity, Trash2, Bell, BadgeCheck, ShieldCheck, Sparkles, CalendarDays, ClipboardList, ChevronDown, Compass, Crown, Hash, MessagesSquare, Pencil, Smile, MoreHorizontal, LogOut, MessageCircle, Moon, Plus, Search, Send, Settings, Sun, Users, X, ArrowRight, Lock, Mail, AtSign, Server as ServerIcon, Copy, Menu, Paperclip, Shield, Github, ExternalLink } from 'lucide-react'
+import { Activity, Trash2, Bell, ShieldCheck, Sparkles, CalendarDays, ClipboardList, ChevronDown, Compass, Crown, Hash, MessagesSquare, Pencil, Smile, MoreHorizontal, LogOut, MessageCircle, Moon, Plus, Search, Send, Settings, Sun, Users, X, ArrowRight, Lock, Mail, AtSign, Server as ServerIcon, Copy, Menu, Paperclip, Shield, Github, ExternalLink } from 'lucide-react'
 import CommunityHub from './CommunityHub'
 
 
