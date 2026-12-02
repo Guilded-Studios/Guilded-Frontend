@@ -1586,3 +1586,13 @@
 .self-profile-social{margin:12px 0}
 .self-profile-social>a{padding:8px 10px}
 @media(max-width:480px){.social-profile-visibility{align-items:flex-start}.profile-social-links>a{gap:7px;padding:8px}}
+
+/* Badge emblems: compact, colorful icons directly under the profile handle */
+.profile-badges{display:flex;align-items:center;gap:9px;margin:7px 0 12px;min-height:21px;flex-wrap:wrap}
+.profile-badge-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:19px;height:21px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:help;transition:transform .14s ease,filter .14s ease}
+.profile-badge-icon:hover{transform:translateY(-1px) scale(1.08);border:0;filter:brightness(1.16)}
+.profile-badge-icon.founder{color:#c8a7ff;background:none;border:0}
+.profile-badge-icon.supporter{color:#7f91ff;background:none;border:0}
+.profile-badge-icon.staff{color:#f0c65b;background:none;border:0}
+.profile-badge-icon.age{color:#ed777d;background:none;border:0}
+.profile-badge-icon.age small{position:absolute;right:-5px;bottom:-3px;display:flex;align-items:center;justify-content:center;min-width:10px;height:10px;padding:0 2px;border:1px solid #24252a;border-radius:4px;background:#ed777d;color:#17181c;font-size:7px;font-weight:900;line-height:1}
