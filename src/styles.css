@@ -1570,3 +1570,19 @@
 .badge-control-remove{background:rgba(255,255,255,.055);color:#c6c9d0;border-color:rgba(255,255,255,.12)!important}
 .badge-control-remove:hover{background:rgba(230,85,85,.13);color:#ffaaaa;border-color:rgba(230,85,85,.3)!important}
 @media(max-width:420px){.badge-control-row{flex-wrap:wrap}.badge-control-copy{flex:1 1 calc(100% - 48px)}.badge-control-row button{margin-left:44px}}
+
+/* Public profile social connections */
+.social-profile-visibility{display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid rgba(232,185,35,.2);border-radius:10px;background:rgba(232,185,35,.045);cursor:pointer}
+.social-profile-visibility input{width:17px;height:17px;accent-color:#e8b923;flex:0 0 auto}
+.social-profile-visibility span{display:flex;flex-direction:column;gap:4px}
+.social-profile-visibility strong{font-size:12px;color:#eceef2}
+.social-profile-visibility small{font-size:11px;line-height:1.45;color:#9b9da5}
+.profile-social-links{display:flex;flex-direction:column;gap:7px;margin:12px 0}
+.profile-social-links>a{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 11px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(255,255,255,.035);color:#e8bd37;text-decoration:none;font-size:12px;transition:background .15s,border-color .15s}
+.profile-social-links>a:hover{background:rgba(232,185,35,.09);border-color:rgba(232,185,35,.3)}
+.profile-social-links>a span{color:#a9abb3}
+.profile-social-links>a strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0f1f4;font-weight:700}
+.profile-social-links>a>svg:last-child{margin-left:auto;flex:0 0 auto;color:#898c95}
+.self-profile-social{margin:12px 0}
+.self-profile-social>a{padding:8px 10px}
+@media(max-width:480px){.social-profile-visibility{align-items:flex-start}.profile-social-links>a{gap:7px;padding:8px}}
