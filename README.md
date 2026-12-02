@@ -1,4 +1,4 @@
-# Guilded Frontend
+# Guilded Frontend [![OpenRepos](https://img.shields.io/endpoint?url=https://openrepos.org/status/your-project.openrepos.org.json&style=flat-square)](https://your-project.openrepos.org/)
 
 The web client for **Guilded**, a community and communication platform by Guilded Studios.
 
