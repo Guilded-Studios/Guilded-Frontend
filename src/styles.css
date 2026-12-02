@@ -1543,3 +1543,30 @@
 .owner-badge-controls{display:flex;flex-direction:column;gap:8px;padding:12px;margin:10px 0;border:1px solid rgba(232,185,35,.28);border-radius:10px;background:rgba(232,185,35,.05)}
 .owner-badge-controls strong{font-size:10px;letter-spacing:.08em;color:#e8b923}
 .owner-badge-controls button{width:100%;cursor:pointer}
+
+
+/* Profile badges use compact emblem-style icons with hover labels. */
+.profile-badges{display:flex;align-items:center;gap:7px;margin:11px 0 13px;min-height:28px}
+.profile-badge-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:9px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));box-shadow:inset 0 1px rgba(255,255,255,.08);cursor:help;transition:transform .16s ease,border-color .16s ease}
+.profile-badge-icon:hover{transform:translateY(-2px);border-color:currentColor}
+.profile-badge-icon.founder{color:#f3ce5b;background:linear-gradient(145deg,rgba(232,185,35,.24),rgba(232,185,35,.07));border-color:rgba(232,185,35,.42)}
+.profile-badge-icon.supporter{color:#c9b5ff;background:linear-gradient(145deg,rgba(151,112,255,.25),rgba(151,112,255,.07));border-color:rgba(151,112,255,.4)}
+.profile-badge-icon.staff{color:#83e5b2;background:linear-gradient(145deg,rgba(68,190,135,.23),rgba(68,190,135,.06));border-color:rgba(68,190,135,.4)}
+.profile-badge-icon.age{color:#a4d0ff;background:linear-gradient(145deg,rgba(99,169,255,.22),rgba(99,169,255,.06));border-color:rgba(99,169,255,.35)}
+.profile-badge-icon.age small{position:absolute;right:-4px;bottom:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:5px;background:#202329;border:1px solid rgba(164,208,255,.5);font-size:9px;font-weight:800;line-height:12px;text-align:center;color:#a4d0ff}
+.owner-badge-controls{display:flex;flex-direction:column;gap:9px;padding:12px;margin:12px 0;border:1px solid rgba(232,185,35,.25);border-radius:13px;background:linear-gradient(145deg,rgba(232,185,35,.075),rgba(232,185,35,.018))}
+.owner-badge-controls-heading{display:flex;flex-direction:column;gap:3px;padding:0 1px 4px}
+.owner-badge-controls-heading strong{font-size:10px;letter-spacing:.1em;color:#e8b923}
+.owner-badge-controls-heading span{font-size:11px;color:var(--muted,#9a9da6)}
+.badge-control-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.075);border-radius:10px;background:rgba(10,12,16,.24);min-width:0}
+.badge-control-icon{display:flex;align-items:center;justify-content:center;flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);color:#bfc4ce}
+.badge-control-row.is-active .badge-control-icon{background:rgba(68,190,135,.12);color:#83e5b2}
+.badge-control-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.badge-control-copy strong{font-size:12px;color:var(--text,#f1f2f4)}
+.badge-control-copy small{font-size:10px;line-height:1.35;color:var(--muted,#9a9da6)}
+.badge-control-row button{border:1px solid transparent;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:750;white-space:nowrap;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.badge-control-grant{background:#e8b923;color:#211b08;border-color:#f4d66e!important}
+.badge-control-grant:hover{background:#f2cc54}
+.badge-control-remove{background:rgba(255,255,255,.055);color:#c6c9d0;border-color:rgba(255,255,255,.12)!important}
+.badge-control-remove:hover{background:rgba(230,85,85,.13);color:#ffaaaa;border-color:rgba(230,85,85,.3)!important}
+@media(max-width:420px){.badge-control-row{flex-wrap:wrap}.badge-control-copy{flex:1 1 calc(100% - 48px)}.badge-control-row button{margin-left:44px}}
